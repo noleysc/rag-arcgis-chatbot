@@ -14244,6 +14244,198 @@
     }
    ],
    "has_transcript": true
+  },
+  {
+   "event_id": 286,
+   "date": "2026-12-02",
+   "board": "vc",
+   "title": "Village Council Meeting",
+   "url": "https://play.champds.com/esterofl/event/286",
+   "last_modified": "2026-12-02 15:13:53",
+   "has_timeline": true,
+   "segments": [
+    {
+     "agenda_item_id": 5493,
+     "title": "CALL TO ORDER",
+     "parent_id": null,
+     "parent_title": "",
+     "refs": [],
+     "start": 0,
+     "end": 291,
+     "inherited": false,
+     "timing": "champ"
+    },
+    {
+     "agenda_item_id": 5496,
+     "title": "APPROVAL OF AGENDA, ADDITIONS, AND DELETIONS",
+     "parent_id": null,
+     "parent_title": "",
+     "refs": [],
+     "start": 297,
+     "end": 324,
+     "inherited": false,
+     "timing": "champ"
+    },
+    {
+     "agenda_item_id": 5497,
+     "title": "PUBLIC COMMENT ON NON-AGENDA ITEMS",
+     "parent_id": null,
+     "parent_title": "",
+     "refs": [],
+     "start": 330,
+     "end": 341,
+     "inherited": false,
+     "timing": "champ"
+    },
+    {
+     "agenda_item_id": 5498,
+     "title": "CONSENT AGENDA",
+     "parent_id": null,
+     "parent_title": "",
+     "refs": [],
+     "start": 343,
+     "end": 372,
+     "inherited": false,
+     "timing": "champ"
+    },
+    {
+     "agenda_item_id": 5499,
+     "title": "November 18, 2026 Village Council Meeting Minutes",
+     "parent_id": 5498,
+     "parent_title": "CONSENT AGENDA",
+     "refs": [],
+     "start": 343,
+     "end": 372,
+     "inherited": true,
+     "timing": "champ"
+    },
+    {
+     "agenda_item_id": 5500,
+     "title": "CONSIDERATION OF ITEMS DEFERRED FROM CONSENT AGENDA",
+     "parent_id": null,
+     "parent_title": "",
+     "refs": [],
+     "start": 372,
+     "end": null,
+     "inherited": false,
+     "timing": "gap"
+    },
+    {
+     "agenda_item_id": 5501,
+     "title": "ACTION ITEMS",
+     "parent_id": null,
+     "parent_title": "",
+     "refs": [],
+     "start": 372,
+     "end": null,
+     "inherited": false,
+     "timing": "gap"
+    },
+    {
+     "agenda_item_id": 5502,
+     "title": "Village of Estero, Broadway Avenue West, Infrastructure Retrofit -- HMGP Match Subrecipient Agreement Execution",
+     "parent_id": 5501,
+     "parent_title": "ACTION ITEMS",
+     "refs": [],
+     "start": 381,
+     "end": 991,
+     "inherited": false,
+     "timing": "champ"
+    },
+    {
+     "agenda_item_id": 5503,
+     "title": "State Funding Requests 2027 Fiscal Year -- Update",
+     "parent_id": 5501,
+     "parent_title": "ACTION ITEMS",
+     "refs": [],
+     "start": 998,
+     "end": 1506,
+     "inherited": false,
+     "timing": "champ"
+    },
+    {
+     "agenda_item_id": 5514,
+     "title": "FIRST READING AND PUBLIC HEARINGS",
+     "parent_id": null,
+     "parent_title": "",
+     "refs": [],
+     "start": 1506,
+     "end": null,
+     "inherited": false,
+     "timing": "gap"
+    },
+    {
+     "agenda_item_id": 5515,
+     "title": "First reading of Ordinance No. 2026-06",
+     "parent_id": 5514,
+     "parent_title": "FIRST READING AND PUBLIC HEARINGS",
+     "refs": [
+      "ordinance|2026|6"
+     ],
+     "start": 1513,
+     "end": 1787,
+     "inherited": false,
+     "timing": "champ"
+    },
+    {
+     "agenda_item_id": 5516,
+     "title": "First reading of Zoning Ordinance No. 2026-09, Mission Grove Zoning       Amendment",
+     "parent_id": 5514,
+     "parent_title": "FIRST READING AND PUBLIC HEARINGS",
+     "refs": [
+      "ordinance|2026|9"
+     ],
+     "start": 1795,
+     "end": 2130,
+     "inherited": false,
+     "timing": "champ"
+    },
+    {
+     "agenda_item_id": 5505,
+     "title": "COUNCIL COMMUNICATIONS / FUTURE AGENDA ITEMS",
+     "parent_id": null,
+     "parent_title": "",
+     "refs": [],
+     "start": 2137,
+     "end": 2175,
+     "inherited": false,
+     "timing": "champ"
+    },
+    {
+     "agenda_item_id": 5506,
+     "title": "VILLAGE ATTORNEY'S REPORT",
+     "parent_id": null,
+     "parent_title": "",
+     "refs": [],
+     "start": 2283,
+     "end": 2409,
+     "inherited": false,
+     "timing": "champ"
+    },
+    {
+     "agenda_item_id": 5507,
+     "title": "VILLAGE MANAGER'S REPORT",
+     "parent_id": null,
+     "parent_title": "",
+     "refs": [],
+     "start": 2178,
+     "end": 2276,
+     "inherited": false,
+     "timing": "champ"
+    },
+    {
+     "agenda_item_id": 5513,
+     "title": "ADJOURNMENT",
+     "parent_id": null,
+     "parent_title": "",
+     "refs": [],
+     "start": 2414,
+     "end": 2421,
+     "inherited": false,
+     "timing": "champ"
+    }
+   ],
+   "has_transcript": false
   }
  ]
 }
