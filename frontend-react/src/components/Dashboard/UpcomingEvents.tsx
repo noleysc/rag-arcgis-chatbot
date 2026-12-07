@@ -8,6 +8,7 @@ import MiniCalendar from "./MiniCalendar";
 import type { CalendarEvent, DayEvent, EventCategory, Meeting } from "../../types";
 import { EVENT_CHIP_LABELS, normalizeEventCategory } from "../../types";
 import { meetingSourceUrl } from "../../lib/meetingSource";
+import { localDateKey, pickInitialCalendarMonth } from "../../lib/pulseCalendar";
 
 type CategoryFilter = "all" | EventCategory | "markets-fairs";
 
@@ -97,13 +98,6 @@ function categoryLabel(category: EventCategory): string {
   return EVENT_CHIP_LABELS[category] || category;
 }
 
-function localDateKey(date: Date): string {
-  const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, "0");
-  const day = String(date.getDate()).padStart(2, "0");
-  return `${year}-${month}-${day}`;
-}
-
 export default function UpcomingEvents() {
   const { events, loading, error, retry } = useEvents();
   const { meetings, loading: meetingsLoading, error: meetingsError } = useMeetings(Infinity);
@@ -116,6 +110,7 @@ export default function UpcomingEvents() {
   const [categoryFilter, setCategoryFilter] = useState<CategoryFilter>("all");
   const [search, setSearch] = useState("");
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
+  const didPickInitialMonth = useRef(false);
 
   const upcomingEvents = useMemo(
     () => events.filter((event) => event.start.slice(0, 10) >= todayKey),
@@ -188,12 +183,31 @@ export default function UpcomingEvents() {
     setVisibleCount(PAGE_SIZE);
   }, [categoryFilter, dateFilter, search, viewMonth, viewYear]);
 
+  // End of month: current calendar month can have zero upcoming items while
+  // next month is full — open on the month that actually has activity.
+  useEffect(() => {
+    if (loading || meetingsLoading || didPickInitialMonth.current) return;
+    didPickInitialMonth.current = true;
+    const { year, month } = pickInitialCalendarMonth(
+      todayKey,
+      allItems.map((item) => item.dateKey),
+    );
+    setViewYear(year);
+    setViewMonth(month);
+  }, [loading, meetingsLoading, allItems, todayKey]);
+
   const resetFilters = () => {
     setSearch("");
     setCategoryFilter("all");
     setDateFilter("");
     setSelectedDateKey(null);
     setVisibleCount(PAGE_SIZE);
+    const { year, month } = pickInitialCalendarMonth(
+      todayKey,
+      allItems.map((item) => item.dateKey),
+    );
+    setViewYear(year);
+    setViewMonth(month);
   };
 
   const selectDate = (dateKey: string) => {
