@@ -14251,7 +14251,7 @@
    "board": "vc",
    "title": "Village Council Meeting",
    "url": "https://play.champds.com/esterofl/event/286",
-   "last_modified": "2026-12-02 15:13:53",
+   "last_modified": "2026-12-07 14:53:54",
    "has_timeline": true,
    "segments": [
     {
@@ -14304,10 +14304,10 @@
      "parent_id": 5498,
      "parent_title": "CONSENT AGENDA",
      "refs": [],
-     "start": 343,
-     "end": 372,
-     "inherited": true,
-     "timing": "champ"
+     "start": 348,
+     "end": null,
+     "inherited": false,
+     "timing": "transcript"
     },
     {
      "agenda_item_id": 5500,
@@ -14435,7 +14435,7 @@
      "timing": "champ"
     }
    ],
-   "has_transcript": false
+   "has_transcript": true
   }
  ]
 }
