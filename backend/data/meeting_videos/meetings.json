@@ -14436,6 +14436,515 @@
     }
    ],
    "has_transcript": true
+  },
+  {
+   "event_id": 288,
+   "date": "2026-12-15",
+   "board": "pz",
+   "title": "Planning Zoning And Design Board Meeting - REVISED AGENDA",
+   "url": "https://play.champds.com/esterofl/event/288",
+   "last_modified": "2026-12-17 18:53:34",
+   "has_timeline": true,
+   "segments": [
+    {
+     "agenda_item_id": 5545,
+     "title": "Call To Order",
+     "parent_id": null,
+     "parent_title": "",
+     "refs": [],
+     "start": 6,
+     "end": 11,
+     "inherited": false,
+     "timing": "champ"
+    },
+    {
+     "agenda_item_id": 5546,
+     "title": "Pledge of Allegiance",
+     "parent_id": null,
+     "parent_title": "",
+     "refs": [],
+     "start": 11,
+     "end": 29,
+     "inherited": false,
+     "timing": "champ"
+    },
+    {
+     "agenda_item_id": 5547,
+     "title": "Roll Call",
+     "parent_id": null,
+     "parent_title": "",
+     "refs": [],
+     "start": 34,
+     "end": 57,
+     "inherited": false,
+     "timing": "champ"
+    },
+    {
+     "agenda_item_id": 5548,
+     "title": "Approval of Agenda",
+     "parent_id": null,
+     "parent_title": "",
+     "refs": [],
+     "start": 85,
+     "end": 98,
+     "inherited": false,
+     "timing": "champ"
+    },
+    {
+     "agenda_item_id": 5549,
+     "title": "Business",
+     "parent_id": null,
+     "parent_title": "",
+     "refs": [],
+     "start": null,
+     "end": null,
+     "inherited": false,
+     "timing": null
+    },
+    {
+     "agenda_item_id": 5550,
+     "title": "Consent Agenda",
+     "parent_id": 5549,
+     "parent_title": "Business",
+     "refs": [],
+     "start": 62,
+     "end": 83,
+     "inherited": false,
+     "timing": "champ"
+    },
+    {
+     "agenda_item_id": 5551,
+     "title": "Approval of November 17, 2026 meeting minutes",
+     "parent_id": 5550,
+     "parent_title": "Consent Agenda",
+     "refs": [],
+     "start": 62,
+     "end": 83,
+     "inherited": true,
+     "timing": "champ"
+    },
+    {
+     "agenda_item_id": 5559,
+     "title": "PUBLIC INFORMATION MEETING",
+     "parent_id": null,
+     "parent_title": "",
+     "refs": [],
+     "start": 83,
+     "end": null,
+     "inherited": false,
+     "timing": "gap"
+    },
+    {
+     "agenda_item_id": 5560,
+     "title": "First Baptist Church of Estero -- Special Exception (SEZ2026-E001) (District 2) 20300 Trailside Drive West of US 41 on Trailside Drive and north of Poinciana Avenue",
+     "parent_id": 5559,
+     "parent_title": "PUBLIC INFORMATION MEETING",
+     "refs": [],
+     "start": 177,
+     "end": 870,
+     "inherited": false,
+     "timing": "champ"
+    },
+    {
+     "agenda_item_id": 5552,
+     "title": "PUBLIC HEARING (Quasi-Judicial)",
+     "parent_id": null,
+     "parent_title": "",
+     "refs": [],
+     "start": null,
+     "end": null,
+     "inherited": false,
+     "timing": null
+    },
+    {
+     "agenda_item_id": 5561,
+     "title": "Coconut Point Zoning and DRI Amendments - Waypoint Residences  (DCI2026 E002 and DRI2026-E001) (District 6) 8021 Cinema Way",
+     "parent_id": 5552,
+     "parent_title": "PUBLIC HEARING (Quasi-Judicial)",
+     "refs": [],
+     "start": 101,
+     "end": 173,
+     "inherited": false,
+     "timing": "champ"
+    },
+    {
+     "agenda_item_id": 5562,
+     "title": "Woodfield -- Coconut Road EPD Amendment -- DCI2026-E005 (District 6) \t±46 acres under construction on the northwest corner of US 41 and Coconut Road.",
+     "parent_id": 5552,
+     "parent_title": "PUBLIC HEARING (Quasi-Judicial)",
+     "refs": [],
+     "start": 873,
+     "end": 5696,
+     "inherited": false,
+     "timing": "champ"
+    },
+    {
+     "agenda_item_id": 5563,
+     "title": "Ordinance Review -- Capital Improvement Schedule Update",
+     "parent_id": 5552,
+     "parent_title": "PUBLIC HEARING (Quasi-Judicial)",
+     "refs": [
+      "ordinance|2026|6"
+     ],
+     "start": 5705,
+     "end": 5953,
+     "inherited": false,
+     "timing": "champ"
+    },
+    {
+     "agenda_item_id": 5555,
+     "title": "Board Communications",
+     "parent_id": null,
+     "parent_title": "",
+     "refs": [],
+     "start": 5957,
+     "end": 5960,
+     "inherited": false,
+     "timing": "champ"
+    },
+    {
+     "agenda_item_id": 5557,
+     "title": "Next meeting -January 19, 2027",
+     "parent_id": 5555,
+     "parent_title": "Board Communications",
+     "refs": [],
+     "start": 5957,
+     "end": 5960,
+     "inherited": true,
+     "timing": "champ"
+    },
+    {
+     "agenda_item_id": 5558,
+     "title": "Adjourn",
+     "parent_id": null,
+     "parent_title": "",
+     "refs": [],
+     "start": 5964,
+     "end": 5970,
+     "inherited": false,
+     "timing": "champ"
+    }
+   ],
+   "has_transcript": true
+  },
+  {
+   "event_id": 287,
+   "date": "2026-12-16",
+   "board": "vc",
+   "title": "Village Council Meeting",
+   "url": "https://play.champds.com/esterofl/event/287",
+   "last_modified": "2026-12-16 16:41:26",
+   "has_timeline": true,
+   "segments": [
+    {
+     "agenda_item_id": 5517,
+     "title": "CALL TO ORDER",
+     "parent_id": null,
+     "parent_title": "",
+     "refs": [],
+     "start": 2,
+     "end": 103,
+     "inherited": false,
+     "timing": "champ"
+    },
+    {
+     "agenda_item_id": 5518,
+     "title": "LETTER OF RECOGNITION:",
+     "parent_id": null,
+     "parent_title": "",
+     "refs": [],
+     "start": 103,
+     "end": null,
+     "inherited": false,
+     "timing": "gap"
+    },
+    {
+     "agenda_item_id": 5527,
+     "title": "Kiefer Roelle/Estero High School",
+     "parent_id": 5518,
+     "parent_title": "LETTER OF RECOGNITION:",
+     "refs": [],
+     "start": 104,
+     "end": 459,
+     "inherited": false,
+     "timing": "champ"
+    },
+    {
+     "agenda_item_id": 5519,
+     "title": "APPROVAL OF AGENDA, ADDITIONS, AND DELETIONS",
+     "parent_id": null,
+     "parent_title": "",
+     "refs": [],
+     "start": 490,
+     "end": 519,
+     "inherited": false,
+     "timing": "champ"
+    },
+    {
+     "agenda_item_id": 5520,
+     "title": "PUBLIC COMMENT ON NON-AGENDA ITEMS",
+     "parent_id": null,
+     "parent_title": "",
+     "refs": [],
+     "start": 522,
+     "end": 529,
+     "inherited": false,
+     "timing": "champ"
+    },
+    {
+     "agenda_item_id": 5521,
+     "title": "CONSENT AGENDA:",
+     "parent_id": null,
+     "parent_title": "",
+     "refs": [],
+     "start": 532,
+     "end": 632,
+     "inherited": false,
+     "timing": "champ"
+    },
+    {
+     "agenda_item_id": 5522,
+     "title": "December 2, 2026 Village Council Meeting Minutes",
+     "parent_id": 5521,
+     "parent_title": "CONSENT AGENDA:",
+     "refs": [],
+     "start": 532,
+     "end": 632,
+     "inherited": true,
+     "timing": "champ"
+    },
+    {
+     "agenda_item_id": 5523,
+     "title": "Financial Report for Month ended September 2026",
+     "parent_id": 5521,
+     "parent_title": "CONSENT AGENDA:",
+     "refs": [],
+     "start": 532,
+     "end": 632,
+     "inherited": true,
+     "timing": "champ"
+    },
+    {
+     "agenda_item_id": 5524,
+     "title": "Financial Report for Month ended October 2026",
+     "parent_id": 5521,
+     "parent_title": "CONSENT AGENDA:",
+     "refs": [],
+     "start": 532,
+     "end": 632,
+     "inherited": true,
+     "timing": "champ"
+    },
+    {
+     "agenda_item_id": 5525,
+     "title": "CONSIDERATION OF ITEMS DEFERRED FROM CONSENT AGENDA",
+     "parent_id": null,
+     "parent_title": "",
+     "refs": [],
+     "start": 632,
+     "end": null,
+     "inherited": false,
+     "timing": "gap"
+    },
+    {
+     "agenda_item_id": 5526,
+     "title": "ACTION ITEMS",
+     "parent_id": null,
+     "parent_title": "",
+     "refs": [],
+     "start": 632,
+     "end": null,
+     "inherited": false,
+     "timing": "gap"
+    },
+    {
+     "agenda_item_id": 5528,
+     "title": "Estero River Heights Urban Forest Initiative Subrecipient Agreement",
+     "parent_id": 5526,
+     "parent_title": "ACTION ITEMS",
+     "refs": [],
+     "start": 635,
+     "end": 822,
+     "inherited": false,
+     "timing": "champ"
+    },
+    {
+     "agenda_item_id": 5529,
+     "title": "FDEP L0187 Grant Amendment 1 for Broadway East UEP Area 3 Phase 1A",
+     "parent_id": 5526,
+     "parent_title": "ACTION ITEMS",
+     "refs": [],
+     "start": 823,
+     "end": 944,
+     "inherited": false,
+     "timing": "champ"
+    },
+    {
+     "agenda_item_id": 5530,
+     "title": "Addendum 3 to CMAR Agreement with Wright Construction Group for construction of Broadway East UEP Area 3 Phase 1A",
+     "parent_id": 5526,
+     "parent_title": "ACTION ITEMS",
+     "refs": [
+      "|2024|36"
+     ],
+     "start": 951,
+     "end": 1133,
+     "inherited": false,
+     "timing": "champ"
+    },
+    {
+     "agenda_item_id": 5531,
+     "title": "Estero Parkway Reuse Irrigation Phase 1 Design & Permitting Contract",
+     "parent_id": 5526,
+     "parent_title": "ACTION ITEMS",
+     "refs": [
+      "|2022|38"
+     ],
+     "start": 1134,
+     "end": 2336,
+     "inherited": false,
+     "timing": "champ"
+    },
+    {
+     "agenda_item_id": 5532,
+     "title": "Resolution No. 2026-30 Approval of Amendments to Village Council Rules of       Procedure",
+     "parent_id": 5526,
+     "parent_title": "ACTION ITEMS",
+     "refs": [
+      "resolution|2026|30"
+     ],
+     "start": 2337,
+     "end": 2602,
+     "inherited": false,
+     "timing": "champ"
+    },
+    {
+     "agenda_item_id": 5544,
+     "title": "Approval of Second Amendment to BERT Purchase and Sale Agreement",
+     "parent_id": 5526,
+     "parent_title": "ACTION ITEMS",
+     "refs": [],
+     "start": 2606,
+     "end": 2786,
+     "inherited": false,
+     "timing": "champ"
+    },
+    {
+     "agenda_item_id": 5565,
+     "title": "Employee Medical Insurance Coverage -- 2027 Plan Year",
+     "parent_id": 5526,
+     "parent_title": "ACTION ITEMS",
+     "refs": [],
+     "start": 2789,
+     "end": 3048,
+     "inherited": false,
+     "timing": "champ"
+    },
+    {
+     "agenda_item_id": 5533,
+     "title": "SECOND READING AND PUBLIC HEARINGS:",
+     "parent_id": null,
+     "parent_title": "",
+     "refs": [],
+     "start": 3048,
+     "end": null,
+     "inherited": false,
+     "timing": "gap"
+    },
+    {
+     "agenda_item_id": 5534,
+     "title": "Second reading of Zoning Ordinance No. 2026-09, Mission Grove Zoning Amendment",
+     "parent_id": 5533,
+     "parent_title": "SECOND READING AND PUBLIC HEARINGS:",
+     "refs": [
+      "ordinance|2026|9"
+     ],
+     "start": 3052,
+     "end": 6355,
+     "inherited": false,
+     "timing": "champ"
+    },
+    {
+     "agenda_item_id": 5535,
+     "title": "Second reading of Ordinance No. 2026-06, approving an update to the Capital Improvements Element of the Village's Comprehensive Plan which includes the Capital Improvement Program approved for Fiscal Year 2026/2027.",
+     "parent_id": 5533,
+     "parent_title": "SECOND READING AND PUBLIC HEARINGS:",
+     "refs": [
+      "ordinance|2026|6"
+     ],
+     "start": 6362,
+     "end": 6489,
+     "inherited": false,
+     "timing": "champ"
+    },
+    {
+     "agenda_item_id": 5536,
+     "title": "COUNCIL COMMUNICATIONS / FUTURE AGENDA ITEMS",
+     "parent_id": null,
+     "parent_title": "",
+     "refs": [],
+     "start": 6928,
+     "end": 7005,
+     "inherited": false,
+     "timing": "champ"
+    },
+    {
+     "agenda_item_id": 5537,
+     "title": "VILLAGE ATTORNEY'S REPORT",
+     "parent_id": null,
+     "parent_title": "",
+     "refs": [],
+     "start": 6916,
+     "end": 6925,
+     "inherited": false,
+     "timing": "champ"
+    },
+    {
+     "agenda_item_id": 5538,
+     "title": "VILLAGE MANAGER'S REPORT",
+     "parent_id": null,
+     "parent_title": "",
+     "refs": [],
+     "start": 7003,
+     "end": 7007,
+     "inherited": false,
+     "timing": "champ"
+    },
+    {
+     "agenda_item_id": 5540,
+     "title": "WORKSHOP:",
+     "parent_id": null,
+     "parent_title": "",
+     "refs": [],
+     "start": 7016,
+     "end": 7023,
+     "inherited": false,
+     "timing": "champ"
+    },
+    {
+     "agenda_item_id": 5541,
+     "title": "Adopt a Road",
+     "parent_id": 5540,
+     "parent_title": "WORKSHOP:",
+     "refs": [],
+     "start": 7024,
+     "end": 7656,
+     "inherited": false,
+     "timing": "champ"
+    },
+    {
+     "agenda_item_id": 5543,
+     "title": "ADJOURNMENT",
+     "parent_id": null,
+     "parent_title": "",
+     "refs": [],
+     "start": 7658,
+     "end": 7674,
+     "inherited": false,
+     "timing": "champ"
+    }
+   ],
+   "has_transcript": false
   }
  ]
 }
