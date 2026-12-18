@@ -112,22 +112,27 @@
 .home-hero h1 {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 4px;
   margin-bottom: 12px;
 }
+/* Type scales with the Home column (cqi = 1% of its width), so the
+   two-line name fits from phones to wide screens without wrapping again. */
 .home-hero-kicker {
-  font-size: 22px;
+  font-size: clamp(16px, 2.6cqi, 22px);
   font-weight: 600;
   letter-spacing: -0.2px;
 }
 .home-hero-name {
-  font-size: 54px;
+  font-size: clamp(28px, 5.6cqi, 50px);
   font-weight: 800;
-  line-height: 1.02;
-  letter-spacing: -1.5px;
+  line-height: 1.05;
+  letter-spacing: -0.028em;
 }
-.home-hero-name span {
+.home-hero-accent {
   color: #5ee0a0;
+}
+.home-hero-product {
+  display: block;
 }
 .home-hero-body > p {
   max-width: 520px;
@@ -523,6 +528,23 @@
 .home-ask .home-card-icon {
   background: linear-gradient(135deg, #e3f4ea, #dff1f6);
 }
+/* "Support Transparency" (behind SHOW_DONATION_BOX in lib/config.ts). */
+.home-donate .home-card-head {
+  align-items: center;
+  margin-bottom: 10px;
+}
+.home-donate p {
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--text);
+}
+.home-donate a {
+  font-weight: 600;
+  color: var(--green-dark);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  overflow-wrap: anywhere;
+}
 .home-try-label {
   margin: 4px 0 8px;
   font-size: 12.5px;
@@ -597,6 +619,26 @@
     display: none;
   }
 }
+/* While the motto shows, the text column stops short of it: the motto's
+   210px + 40px inset, less the hero's 36px padding, plus a 16px gap. */
+@container home (min-width: 861px) {
+  .home-hero-body {
+    max-width: min(660px, calc(100% - 240px));
+  }
+}
+/* Just past that point the column is too narrow for four stats in a row:
+   two by two (as on small screens) rather than three and one. */
+@container home (min-width: 861px) and (max-width: 920px) {
+  .home-stats {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .home-stats li {
+    padding-right: 0;
+    margin-right: 0;
+    border-right: none;
+  }
+}
 @container home (max-width: 760px) {
   .home-actions {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -625,13 +667,6 @@
   .home-hero {
     min-height: 0;
     padding: 26px 20px 22px;
-  }
-  .home-hero-kicker {
-    font-size: 17px;
-  }
-  .home-hero-name {
-    font-size: 38px;
-    letter-spacing: -1px;
   }
   .home-hero-body > p {
     font-size: 14px;
@@ -917,6 +952,35 @@
 }
 .map-projects .card-head {
   align-items: flex-start;
+}
+/* #/map#projects lands here, with a little room above the card.
+   Positioned so its .sr-only text is laid out (and clipped) inside the
+   scrolling main area rather than stretching the whole document. */
+.map-projects {
+  position: relative;
+  scroll-margin-top: 16px;
+}
+/* Focus lands on the heading after a #projects link; no ring for that. */
+.map-projects h2:focus:not(:focus-visible) {
+  outline: none;
+}
+.project-more {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 14px;
+  margin-top: 16px;
+}
+.project-more .map-btn {
+  min-height: 40px;
+  padding: 8px 22px;
+  font-size: 13.5px;
+}
+/* Still ≥4.5:1 while loading, in both themes. */
+.project-more .map-btn[aria-disabled="true"] {
+  opacity: 0.75;
+  cursor: progress;
 }
 .project-filters {
   display: flex;
@@ -2001,6 +2065,24 @@
 }
 .pulse-page .event-row:last-child {
   border-bottom: none;
+}
+/* Engage Estero's own events: a green edge and wash, plus the badge text so
+   the color is never the only cue. Theme tokens keep both modes ≥4.5:1. */
+.pulse-page .event-row.is-engage {
+  padding-left: 12px;
+  box-shadow: inset 3px 0 0 var(--green);
+  background: linear-gradient(90deg, var(--green-light), transparent 75%);
+}
+.event-engage-badge {
+  align-self: flex-start;
+  padding: 1px 9px;
+  border: 1px solid var(--green);
+  border-radius: 99px;
+  background: var(--green-light);
+  color: var(--green-dark);
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1.5;
 }
 .pulse-page .events-list .date-leaf {
   width: 46px;

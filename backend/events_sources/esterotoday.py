@@ -15,6 +15,8 @@ logger = logging.getLogger(__name__)
 
 EVENTS_API = "https://esterotoday.com/wp-json/tribe/events/v1/events"
 REQUEST_TIMEOUT = 8
+# Tribe category for events Engage Estero runs itself.
+ENGAGE_ESTERO_SLUG = "engage-estero-event"
 _HEADERS = {
     "User-Agent": (
         "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
@@ -67,6 +69,9 @@ def _simplify(raw: dict[str, Any]) -> dict[str, Any]:
     # Prefer government when Village-tagged even if keywords match something else.
     if "village-of-estero-event" in slugs or "governance" in slugs:
         category = "government"
+    # The slug map turns this tag into the "community" chip; keep the tag
+    # itself as a flag so Pulse can feature Engage Estero's own events.
+    sponsored = ENGAGE_ESTERO_SLUG in slugs
     return make_event(
         id=f"et-{raw['id']}",
         title=title,
@@ -78,6 +83,7 @@ def _simplify(raw: dict[str, Any]) -> dict[str, Any]:
         category=category,
         source="esterotoday",
         location_tag="estero",
+        sponsored=sponsored,
     )
 
 

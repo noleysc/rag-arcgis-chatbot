@@ -2,6 +2,8 @@
 client on a minimal app so the ML models are never loaded."""
 from __future__ import annotations
 
+import hashlib
+import json
 import os
 import sys
 from types import SimpleNamespace
@@ -15,6 +17,7 @@ BACKEND = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, BACKEND)
 
 import records_api  # noqa: E402
+import records_stamp  # noqa: E402
 from schema_aliases import load_dataframe  # noqa: E402
 
 GOLD_CSV = os.path.join(BACKEND, "data", "gold", "meetings_ai_public.csv")
@@ -111,7 +114,85 @@ def test_boards_minutes_and_summary(client):
         "total": 4,
         "latest_meeting": "2026-10-07",
         "first_meeting": "2018-01-03",
+        # This store names no CSV file, so there is nothing to vouch for a date.
+        "updated_on": None,
     }
+
+
+def _summary_for_csv(monkeypatch, tmp_path, csv_text: str, stamp=None):
+    """GET /api/records/summary for a store loaded from a CSV on disk, with
+    `stamp` (a dict, raw text, or None for no file) as the updated-on stamp."""
+    csv_path = tmp_path / "meetings_ai_public.csv"
+    csv_path.write_text(csv_text, encoding="utf-8", newline="\n")
+    stamp_path = tmp_path / "records_updated_on.json"
+    if isinstance(stamp, dict):
+        stamp_path.write_text(json.dumps(stamp), encoding="utf-8")
+    elif isinstance(stamp, str):
+        stamp_path.write_text(stamp, encoding="utf-8")
+    monkeypatch.setattr(
+        records_api, "read_updated_on", lambda path: records_stamp.read_updated_on(path, stamp_path)
+    )
+    store = SimpleNamespace(dataframe=_sample(), csv_path=str(csv_path))
+    monkeypatch.setattr(records_api, "get_store", lambda: store)
+    records_api._cache.update(source_id=None, frame=None, updated_on=None)
+    app = FastAPI()
+    app.include_router(records_api.router)
+    return TestClient(app).get("/api/records/summary").json()
+
+
+CSV_TEXT = "MeetingDate,ProjectName\n2026-10-07,Sandy Lane Extension\n"
+
+
+def test_summary_updated_on_is_the_stamped_change_date(monkeypatch, tmp_path):
+    digest = hashlib.sha256(CSV_TEXT.encode()).hexdigest()
+    body = _summary_for_csv(
+        monkeypatch, tmp_path, CSV_TEXT, {"updated_on": "2026-12-12", "csv_sha256": digest}
+    )
+    assert body["updated_on"] == "2026-12-12"
+    # The newest meeting is still reported, separately.
+    assert body["latest_meeting"] == "2026-10-07"
+
+
+@pytest.mark.parametrize(
+    "stamp",
+    [
+        None,  # no stamp file at all
+        "{not json",
+        {"updated_on": "2026-12-12"},  # no hash to check against
+        {"updated_on": "12/12/2026", "csv_sha256": "x"},
+        # Stamped for different CSV contents (a hand edit or an admin upload).
+        {"updated_on": "2026-12-12", "csv_sha256": "0" * 64},
+    ],
+    ids=["missing", "malformed", "no-hash", "bad-date", "stale"],
+)
+def test_summary_updated_on_is_null_when_unknown(monkeypatch, tmp_path, stamp):
+    body = _summary_for_csv(monkeypatch, tmp_path, CSV_TEXT, stamp)
+    assert body["updated_on"] is None
+    # Never the meeting date standing in for it.
+    assert body["latest_meeting"] == "2026-10-07"
+
+
+def test_refresh_stamp_only_writes_when_the_csv_changes(tmp_path):
+    csv_path = tmp_path / "data.csv"
+    stamp_path = tmp_path / "stamp.json"
+    csv_path.write_text(CSV_TEXT, encoding="utf-8", newline="\n")
+
+    assert records_stamp.refresh_stamp(csv_path, "2026-12-12", stamp_path) is True
+    assert records_stamp.read_updated_on(csv_path, stamp_path) == "2026-12-12"
+    before = stamp_path.read_bytes()
+
+    # A quiet week: rebuilt but identical, so the stamp (and the commit) stay put.
+    assert records_stamp.refresh_stamp(csv_path, "2026-12-19", stamp_path) is False
+    assert stamp_path.read_bytes() == before
+
+    # New minutes: the contents change, so the date moves.
+    csv_path.write_text(CSV_TEXT + "2026-12-16,Wawa\n", encoding="utf-8", newline="\n")
+    assert records_stamp.read_updated_on(csv_path, stamp_path) is None
+    assert records_stamp.refresh_stamp(csv_path, "2026-12-19", stamp_path) is True
+    assert records_stamp.read_updated_on(csv_path, stamp_path) == "2026-12-19"
+
+    with pytest.raises(ValueError):
+        records_stamp.refresh_stamp(csv_path, "Dec 19", stamp_path)
 
 
 def test_no_data_loaded_is_503(monkeypatch):

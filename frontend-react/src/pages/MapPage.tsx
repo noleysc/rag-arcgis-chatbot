@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import ImageryCredit from "../components/ImageryCredit/ImageryCredit";
 import LocationThumb from "../components/LocationThumb/LocationThumb";
@@ -7,12 +7,13 @@ import PageHeader from "../components/PageHeader/PageHeader";
 import { SkeletonRows } from "../components/Dashboard/Skeleton";
 import { ArrowRightIcon, ChevronRightIcon, MapPinIcon, SearchIcon } from "../components/Icons/Icons";
 import { useParcelOutlines } from "../hooks/useParcelOutlines";
-import { fetchRecentProjects, type MappedRecord } from "../lib/boardRecords";
+import { fetchProjectsPage, projectKey, type MappedRecord } from "../lib/boardRecords";
 import { formatShortDate } from "../lib/dates";
 import { isVillageWide } from "../lib/locationFrame";
 import { fetchLegend, shortCategory, type LegendEntry } from "../lib/mapLegend";
 import { routeHref } from "../lib/router";
 
+/** Development Projects shown at first, and added by each "Show more". */
 const PROJECT_LIMIT = 8;
 
 /** "Shadow Wood, Estero, FL" → "Shadow Wood": every place here is in Estero. */
@@ -35,6 +36,16 @@ export default function MapPage({ onAsk }: MapPageProps) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
   const [attempt, setAttempt] = useState(0);
+  // Paging: where the next page starts in the layer, and whether one exists.
+  const [nextOffset, setNextOffset] = useState(0);
+  const [hasMore, setHasMore] = useState(false);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [moreError, setMoreError] = useState(false);
+  // Bumped on every new search/filter, so a late "Show more" can't land in it.
+  const listVersion = useRef(0);
+  const projectList = useRef<HTMLUListElement | null>(null);
+  // Index of the first card a "Show more" added, to move focus to it.
+  const focusFrom = useRef<number | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -48,16 +59,21 @@ export default function MapPage({ onAsk }: MapPageProps) {
 
   useEffect(() => {
     let cancelled = false;
+    const version = ++listVersion.current;
     setLoading(true);
     setError(false);
-    fetchRecentProjects({ category, search, limit: PROJECT_LIMIT })
-      .then((rows) => {
-        if (cancelled) return;
-        setProjects(rows);
+    setLoadingMore(false);
+    setMoreError(false);
+    fetchProjectsPage({ category, search, limit: PROJECT_LIMIT, offset: 0, seen: new Set() })
+      .then((page) => {
+        if (cancelled || version !== listVersion.current) return;
+        setProjects(page.projects);
+        setNextOffset(page.nextOffset);
+        setHasMore(page.hasMore);
         setLoading(false);
       })
       .catch(() => {
-        if (cancelled) return;
+        if (cancelled || version !== listVersion.current) return;
         setError(true);
         setLoading(false);
       });
@@ -65,6 +81,43 @@ export default function MapPage({ onAsk }: MapPageProps) {
       cancelled = true;
     };
   }, [category, search, attempt]);
+
+  const showMore = () => {
+    if (loadingMore) return;
+    const version = listVersion.current;
+    setLoadingMore(true);
+    setMoreError(false);
+    fetchProjectsPage({
+      category,
+      search,
+      limit: PROJECT_LIMIT,
+      offset: nextOffset,
+      seen: new Set(projects.map(projectKey)),
+    })
+      .then((page) => {
+        if (version !== listVersion.current) return;
+        // Nothing new (the data changed underneath): stay on the last card,
+        // since the button goes away.
+        focusFrom.current = page.projects.length ? projects.length : projects.length - 1;
+        setProjects((shown) => [...shown, ...page.projects]);
+        setNextOffset(page.nextOffset);
+        setHasMore(page.hasMore);
+        setLoadingMore(false);
+      })
+      .catch(() => {
+        if (version !== listVersion.current) return;
+        setMoreError(true);
+        setLoadingMore(false);
+      });
+  };
+
+  // After "Show more", continue from the first new card.
+  useEffect(() => {
+    const from = focusFrom.current;
+    if (from === null) return;
+    focusFrom.current = null;
+    projectList.current?.children[from]?.querySelector<HTMLElement>("button")?.focus();
+  }, [projects]);
 
   const parcelIds = useMemo(
     () => projects.flatMap((p) => (p.location?.parcelId ? [p.location.parcelId] : [])),
@@ -127,11 +180,17 @@ export default function MapPage({ onAsk }: MapPageProps) {
         )}
       </div>
 
-      <section className="card card-pad map-projects" aria-labelledby="recent-projects-title">
+      {/* #/map#projects links here (useAnchorScroll moves focus to the heading). */}
+      <section id="projects" className="card card-pad map-projects" aria-labelledby="development-projects-title">
         <div className="card-head">
           <div>
-            <h2 id="recent-projects-title">Recent Projects</h2>
-            <p className="card-sub">Latest mapped board items. Search and filters apply to this list.</p>
+            <h2 id="development-projects-title" tabIndex={-1}>
+              Development Projects
+            </h2>
+            <p className="card-sub">
+              Projects with a mapped location in Village board records, newest first. Search and filters cover the
+              whole list.
+            </p>
           </div>
           <a className="card-link" href={routeHref("records")}>
             View all records <ArrowRightIcon size={14} />
@@ -198,7 +257,7 @@ export default function MapPage({ onAsk }: MapPageProps) {
 
         {!loading && !error && projects.length > 0 && (
           <>
-            <ul className="project-grid">
+            <ul className="project-grid" ref={projectList}>
               {projects.map((p) => {
                 const icon = iconFor(p.category);
                 const place = p.location && !isVillageWide(p.title) ? placeLabel(p.location.name) : "";
@@ -241,6 +300,34 @@ export default function MapPage({ onAsk }: MapPageProps) {
                 );
               })}
             </ul>
+            <div className="project-more">
+              {hasMore && (
+                <button
+                  type="button"
+                  className="map-btn"
+                  onClick={showMore}
+                  // Not `disabled`: that would drop keyboard focus mid-load.
+                  aria-disabled={loadingMore}
+                >
+                  {loadingMore ? "Loading…" : "Show more"}
+                </button>
+              )}
+              {moreError && (
+                <span className="empty-note">
+                  Couldn't load more projects.{" "}
+                  <button type="button" className="pulse-retry" onClick={showMore}>
+                    Retry
+                  </button>
+                </span>
+              )}
+              <p className="sr-only" role="status">
+                {loadingMore
+                  ? "Loading more projects…"
+                  : `Showing ${projects.length} ${projects.length === 1 ? "project" : "projects"}${
+                      hasMore ? "" : ", all that match"
+                    }.`}
+              </p>
+            </div>
             <div className="project-imagery-note">
               <p>
                 Thumbnails show where each agenda item is mapped, in recent aerial imagery. They aren't renderings

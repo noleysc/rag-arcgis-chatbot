@@ -53,40 +53,60 @@
   transform: none;
 }
 
-/* SIDEBAR — Sunset Coast: navy shell fading into a Gulf sunset at the foot
-   (SunsetArt, inside .sidebar-foot below the nav). */
+/* SIDEBAR — the Estero River photo (hero-bg.jpg, 1047×767) under a dark
+   navy overlay, with the kayak's bow tip (x=435, y=540 in the image) at the
+   panel's horizontal center, --kayak-b above its bottom edge. The scale k
+   (px per image px) is the smallest that still covers the whole panel:
+     tip up to the top:  540k ≥ 100vh − b      tip down to the bottom: 227k ≥ b
+     tip to the left:    435k ≥ w / 2
+   100vh is the tallest the panel gets (both the fixed sidebar and the
+   drawer are viewport-high). Background attachment is the default, so the
+   photo stays put when a short sidebar scrolls.
+   b is 30% of the height, but never so much that the tip rises above the
+   nav (which ends ~495–545px down), and 100–320px either way. */
 #sidebar {
+  --sidebar-panel-w: var(--sidebar-w);
+  --kayak-b: clamp(100px, min(30vh, 100vh - 535px), 320px);
+  /* +4px of overscan so sub-pixel rounding never leaves a sliver at the top. */
+  --kayak-k: max((100vh - var(--kayak-b) + 4px) / 540, var(--kayak-b) / 227, var(--sidebar-panel-w) / 870);
   display: flex;
   flex-direction: column;
   min-height: 0;
   overflow-y: auto;
   scrollbar-width: none;
-  background: linear-gradient(180deg, #142d4e 0%, #182f52 55%, #344463 100%);
+  background-color: #142d4e;
+  /* Never under 0.72 navy: white text stays ≥5.7:1 even over a white pixel. */
+  background-image:
+    linear-gradient(180deg, rgba(20, 45, 78, 0.9) 0%, rgba(20, 45, 78, 0.8) 55%, rgba(20, 45, 78, 0.72) 100%),
+    url("./assets/hero-bg.jpg");
+  background-repeat: no-repeat;
+  background-size:
+    100% 100%,
+    calc(var(--kayak-k) * 1047) calc(var(--kayak-k) * 767);
+  background-position:
+    0 0,
+    left calc(var(--sidebar-panel-w) / 2 - var(--kayak-k) * 435) bottom calc(var(--kayak-b) - var(--kayak-k) * 227);
   color: var(--shell-text);
   border-right: 1px solid rgba(255, 255, 255, 0.06);
 }
-/* auto top margin pins the sunset + Village card to the foot of the sidebar */
+/* Copyright + EsteroToday link. In the flow after the nav, pushed to the
+   bottom by the auto margin, so it can never cover a nav link. */
 .sidebar-foot {
-  position: relative;
-  isolation: isolate;
   flex-shrink: 0;
   margin-top: auto;
-  /* Fill what the brand + nav (~560px) leave, so the sunset stays in view
-     without scrolling. */
-  height: clamp(150px, calc(100dvh - 560px), 380px);
-  display: flex;
-  align-items: flex-end;
+  padding: 16px 22px 20px;
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: #fff;
+  text-shadow: 0 1px 2px rgba(8, 20, 38, 0.6);
 }
-.sunset-art {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-  /* Soft top edge wherever the art gets cropped */
-  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 35%);
-  mask-image: linear-gradient(to bottom, transparent, #000 35%);
+.sidebar-foot a {
+  color: #fff;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.sidebar-foot a:hover {
+  text-decoration-thickness: 2px;
 }
 .sidebar-brand {
   position: relative;
@@ -167,7 +187,7 @@
   color: #142d4e;
   box-shadow: 0 6px 18px rgba(8, 20, 38, 0.3);
 }
-/* Short screens: tighter brand + nav leave room for the sunset foot. */
+/* Short screens: tighter brand + nav leave room for the footer. */
 @media (max-height: 760px) {
   .sidebar-brand {
     padding-top: 18px;
@@ -187,6 +207,10 @@
   animation: pulse 2s infinite;
 }
 /* Narrow screens: off-canvas drawer opened from the header menu button. */
+/* Same width as below, so the kayak stays centered in the drawer. */
+#sidebar.sidebar-drawer {
+  --sidebar-panel-w: min(280px, 86vw);
+}
 .sidebar-drawer {
   position: fixed;
   inset: 0 auto 0 0;
@@ -1479,6 +1503,10 @@
   font-size: 11px;
   color: var(--text-muted);
   margin-top: 8px;
+}
+#input-footer a {
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }
 
 /* DATASET BAR */

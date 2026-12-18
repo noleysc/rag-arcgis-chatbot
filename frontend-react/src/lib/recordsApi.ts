@@ -1,7 +1,7 @@
 // Board Records from the Engage Estero backend (backend/records_api.py) —
 // the same agenda items the chatbot answers from, refreshed whenever the
 // pipeline updates the data and the server redeploys. The Board Records
-// page and the header's "Latest meeting" stamp read this instead of the
+// page and the header's "Updated On" stamp read this instead of the
 // ArcGIS Online layer (lib/boardRecords.ts), which is a one-time copy that
 // only holds mappable items and must be re-uploaded by hand.
 import { API_BASE } from "./config";
@@ -82,9 +82,14 @@ export interface RecordsSummary {
   total: number;
   /** YYYY-MM-DD of the newest meeting in the data, or null. */
   latestMeeting: string | null;
+  /** YYYY-MM-DD the records data last changed (the pipeline's stamp), or
+   * null when the server can't vouch for one. Not the meeting date. */
+  updatedOn: string | null;
 }
 
 export async function fetchRecordsSummary(): Promise<RecordsSummary> {
-  const data = await getJson<{ total: number; latest_meeting: string | null }>("/api/records/summary");
-  return { total: data.total, latestMeeting: data.latest_meeting };
+  const data = await getJson<{ total: number; latest_meeting: string | null; updated_on?: string | null }>(
+    "/api/records/summary",
+  );
+  return { total: data.total, latestMeeting: data.latest_meeting, updatedOn: data.updated_on ?? null };
 }

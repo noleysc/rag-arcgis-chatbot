@@ -129,14 +129,21 @@ def fingerprint(title: str, start: str, venue: str | None) -> str:
 
 
 def dedupe_events(events: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    """Prefer earlier sources; keep first fingerprint win."""
-    seen: set[str] = set()
+    """Prefer earlier sources; keep first fingerprint win.
+
+    The kept copy is still marked sponsored when any duplicate was, so the
+    Engage Estero tag survives whichever source won.
+    """
+    kept: dict[str, dict[str, Any]] = {}
     out: list[dict[str, Any]] = []
     for ev in events:
         key = fingerprint(str(ev.get("title") or ""), str(ev.get("start") or ""), ev.get("venue"))
-        if key in seen:
+        first = kept.get(key)
+        if first is not None:
+            if ev.get("sponsored"):
+                first["sponsored"] = True
             continue
-        seen.add(key)
+        kept[key] = ev
         out.append(ev)
     return out
 
@@ -153,7 +160,11 @@ def make_event(
     category: str,
     source: str,
     location_tag: str = "regional",
+    sponsored: bool = False,
 ) -> dict[str, Any]:
+    """One normalized event. `sponsored` marks an Engage Estero event (the
+    EsteroToday engage-estero-event tag); it sits beside the category rather
+    than replacing it."""
     return {
         "id": str(id),
         "title": (title or "").strip() or "Untitled event",
@@ -165,4 +176,5 @@ def make_event(
         "category": sanitize_category(category),
         "source": source or "other",
         "location": location_tag or "regional",
+        "sponsored": bool(sponsored),
     }

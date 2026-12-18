@@ -1,4 +1,4 @@
-// Esri World Imagery: the aerial basemap behind the Recent Projects
+// Esri World Imagery: the aerial basemap behind the Development Projects
 // thumbnails and the Home map preview.
 //
 // Thumbnails are built from the service's tiles rather than /export: tiles

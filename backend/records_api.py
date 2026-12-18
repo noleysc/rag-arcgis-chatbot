@@ -11,7 +11,9 @@ mappable items and has to be re-uploaded by hand.
                               with its timestamped meeting-video link or null
     GET /api/records/boards   distinct board names, for the filter
     GET /api/records/minutes  distinct minutes PDFs, newest first
-    GET /api/records/summary  record count and newest/oldest meeting date
+    GET /api/records/summary  record count, newest/oldest meeting date, and
+                              updated_on: the date the data last changed
+                              (records_stamp.py), or null when unknown
 """
 from __future__ import annotations
 
@@ -21,6 +23,7 @@ import pandas as pd
 from fastapi import APIRouter, HTTPException, Query
 
 from meeting_videos import clip_for_row
+from records_stamp import read_updated_on
 from store import get_store
 
 router = APIRouter()
@@ -33,8 +36,9 @@ DECISION_ITEM_TYPES = frozenset(
 MAX_PAGE_SIZE = 100
 
 # Normalized view of the store's dataframe, rebuilt only when that dataframe
-# object changes (startup, or an admin /load).
-_cache: dict[str, Any] = {"source_id": None, "frame": None}
+# object changes (startup, or an admin /load), with the loaded CSV's
+# updated-on date.
+_cache: dict[str, Any] = {"source_id": None, "frame": None, "updated_on": None}
 
 
 def _text(series: pd.Series) -> pd.Series:
@@ -77,7 +81,9 @@ def _records_frame() -> pd.DataFrame:
         frame["title"] + "\n" + name + "\n" + frame["action"] + "\n" + frame["application_id"]
     ).str.upper()
     frame["_title_key"] = frame["title"].str.lower()
-    _cache.update(source_id=id(df), frame=frame)
+    # Only a stamp written for exactly this CSV counts; never a file mtime.
+    updated_on = read_updated_on(getattr(store, "csv_path", None))
+    _cache.update(source_id=id(df), frame=frame, updated_on=updated_on)
     return frame
 
 
@@ -153,10 +159,13 @@ def list_minutes(board: str = "", q: str = Query("", max_length=200)) -> dict[st
 
 @router.get("/api/records/summary")
 def records_summary() -> dict[str, Any]:
-    dates = _records_frame()["date"]
+    frame = _records_frame()
+    dates = frame["date"]
     dates = dates[dates != ""]
     return {
-        "total": int(len(_records_frame())),
+        "total": int(len(frame)),
         "latest_meeting": dates.max() if len(dates) else None,
         "first_meeting": dates.min() if len(dates) else None,
+        # When the records data last changed, not the newest meeting date.
+        "updated_on": _cache["updated_on"],
     }

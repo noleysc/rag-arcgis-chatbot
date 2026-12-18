@@ -156,6 +156,8 @@ export interface CalendarEvent {
   category: EventCategory;
   source?: EventSource;
   location?: string;
+  /** An Engage Estero event (EsteroToday's engage-estero-event tag). */
+  sponsored?: boolean;
 }
 
 /** Unified view of a single day's activity, merging /api/events (community
@@ -173,6 +175,7 @@ export interface DayEvent {
   venue: string | null;
   url: string | null; // event page, or Village minutes index for meetings
   category: EventCategory;
+  sponsored?: boolean;
 }
 
 export const EVENT_CHIP_ORDER: EventCategory[] = [

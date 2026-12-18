@@ -3,7 +3,6 @@ import type { ComponentType } from "react";
 import logo from "../../assets/engage-estero-logo-light.png";
 import { ROUTE_LABELS, routeHref, type Route } from "../../lib/router";
 import { CalendarIcon, ChatIcon, CloseIcon, HomeIcon, MapPinIcon, PulseIcon, RecordsIcon } from "../Icons/Icons";
-import SunsetArt from "./SunsetArt";
 
 const NAV_ITEMS: Array<{ route: Route; Icon: ComponentType<{ size?: number }> }> = [
   { route: "home", Icon: HomeIcon },
@@ -84,11 +83,17 @@ export default function Sidebar({ route, drawer, open, onClose, onNavigate, meet
             ))}
           </ul>
         </nav>
-        {/* The sunset sits in the flow below the nav, so it never runs
-            behind a nav label. */}
-        <div className="sidebar-foot">
-          <SunsetArt />
-        </div>
+        {/* In the flow after the nav (pushed to the bottom), so it can never
+            sit on top of a nav link; on a short screen the sidebar scrolls. */}
+        <footer className="sidebar-foot">
+          <p>Copyright 2026 by Engage Estero</p>
+          <p>
+            <a href="https://www.esterotoday.com" target="_blank" rel="noopener noreferrer">
+              www.EsteroToday.com
+              <span className="sr-only"> (opens in a new tab)</span>
+            </a>
+          </p>
+        </footer>
       </aside>
     </>
   );

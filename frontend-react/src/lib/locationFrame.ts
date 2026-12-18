@@ -2,7 +2,7 @@ import type { MappedLocation } from "./boardRecords";
 import type { ParcelOutline } from "./parcels";
 import { THUMB_ASPECT, metersToWorld, toWorld, type Frame, type WorldPoint } from "./imagery";
 
-// How a Recent Projects card frames its aerial thumbnail. Mapped records are
+// How a Development Projects card frames its aerial thumbnail. Mapped records are
 // agenda items, not built projects: the picture shows where an item is
 // mapped, so it's only drawn when that place is meaningful.
 

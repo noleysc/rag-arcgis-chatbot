@@ -127,6 +127,13 @@ jobs:
           sys.exit(1 if bad else 0)
           EOF
 
+      # The site header's "Updated On" date (backend/records_stamp.py): when
+      # the Board Records CSV last changed. Rewritten only when the rebuilt
+      # CSV's contents differ from the stamped ones, so a week with no new
+      # minutes still commits nothing. Never a file mtime (Docker resets it).
+      - name: Stamp the records updated-on date
+        run: python backend/scripts/stamp_records_updated.py
+
       # Timestamped meeting-video links (docs/MEETING_VIDEOS.md). Runs on
       # every refresh, not only when minutes change: the Village adds a
       # meeting's video timeline a day or two after the meeting, usually

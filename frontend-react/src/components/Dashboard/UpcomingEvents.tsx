@@ -7,6 +7,7 @@ import { SkeletonRows } from "./Skeleton";
 import MiniCalendar from "./MiniCalendar";
 import type { CalendarEvent, DayEvent, EventCategory, Meeting } from "../../types";
 import { EVENT_CHIP_LABELS, normalizeEventCategory } from "../../types";
+import { sponsoredFirst } from "../../lib/eventOrder";
 import { meetingSourceUrl } from "../../lib/meetingSource";
 
 type CategoryFilter = "all" | EventCategory | "markets-fairs";
@@ -62,6 +63,7 @@ function eventToDayEvent(ev: CalendarEvent): DayEvent {
     venue: ev.venue || ev.location || null,
     url: ev.url,
     category: normalizeEventCategory(ev.category),
+    sponsored: !!ev.sponsored,
   };
 }
 
@@ -175,12 +177,16 @@ export default function UpcomingEvents() {
     );
   }, [categoryFilter, dayEvents, search]);
 
+  // Engage Estero events lead the list (sorted before the page cut, so they
+  // are always on the first page); the calendar stays in date order.
   const displayItems = useMemo(() => {
-    if (dateFilter) return matchingItems;
-    return matchingItems.filter((item) => {
-      const [year, month] = item.dateKey.split("-").map(Number);
-      return year === viewYear && month === viewMonth + 1;
-    });
+    if (dateFilter) return sponsoredFirst(matchingItems);
+    return sponsoredFirst(
+      matchingItems.filter((item) => {
+        const [year, month] = item.dateKey.split("-").map(Number);
+        return year === viewYear && month === viewMonth + 1;
+      }),
+    );
   }, [dateFilter, matchingItems, viewMonth, viewYear]);
   const visibleItems = displayItems.slice(0, visibleCount);
 
@@ -434,7 +440,7 @@ function EventsList({
               const category = normalizeEventCategory(item.category);
               const venue = item.venue;
               return (
-                <li key={item.id} className="event-row">
+                <li key={item.id} className={`event-row${item.sponsored ? " is-engage" : ""}`}>
                   <time className="date-leaf" dateTime={item.dateKey} aria-label={formatDate(item.dateKey)}>
                     <span className="date-leaf-month">{month}</span>
                     <span className="date-leaf-day">{day}</span>
@@ -443,6 +449,8 @@ function EventsList({
                     <summary className="event-summary">
                       <span className="event-summary-main">
                         <span className="event-title">{item.title}</span>
+                        {/* Words, not just the accent color, mark these. */}
+                        {item.sponsored && <span className="event-engage-badge">Engage Estero event</span>}
                         <span className="event-meta">
                           {venue && (
                             <span className="event-meta-item">

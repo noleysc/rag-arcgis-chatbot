@@ -8,10 +8,11 @@ import AskPage from "./pages/AskPage";
 import RecordsPage from "./pages/RecordsPage";
 import MeetingsPage from "./pages/MeetingsPage";
 import PulsePage from "./pages/PulsePage";
+import { useAnchorScroll } from "./hooks/useAnchorScroll";
 import { useChat } from "./hooks/useChat";
 import { useMeetings } from "./hooks/useMeetings";
 import { useMediaQuery } from "./hooks/useMediaQuery";
-import { ROUTE_LABELS, navigate, useRoute, type Route } from "./lib/router";
+import { ROUTE_LABELS, navigate, parseAnchor, useAnchor, useRoute, type Route } from "./lib/router";
 import "./App.css";
 import "./pages/pages.css";
 import "./theme-dark.css";
@@ -23,6 +24,7 @@ const BASE_TITLE = "Engage Estero — Planning & Zoning Records";
 
 export default function App() {
   const route = useRoute();
+  const anchor = useAnchor();
   const { messages, send, newChat } = useChat();
   const { hasUpcomingWithinWeek } = useMeetings(3);
   const drawer = useMediaQuery("(max-width: 900px)");
@@ -56,8 +58,12 @@ export default function App() {
       return;
     }
     mainRef.current?.scrollTo(0, 0);
-    mainRef.current?.focus({ preventScroll: true });
+    // A link to a section (#/map#projects) hands focus to that section's
+    // heading instead.
+    if (!parseAnchor(window.location.hash)) mainRef.current?.focus({ preventScroll: true });
   }, [route]);
+  // Declared after the effect above, so it runs after the scroll to the top.
+  useAnchorScroll(anchor, route, mainRef);
 
   /** Send a question from anywhere (Home quick search, record rows, …) and
    * take the visitor to the conversation. */

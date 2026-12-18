@@ -29,8 +29,11 @@ interface TopBarProps {
 export default function TopBar({ onOpenNav, navOpen, onAsk }: TopBarProps) {
   const [isAdmin, setIsAdmin] = useState(hasAdminToken);
   const [query, setQuery] = useState("");
-  // Newest meeting in the board records the site and chatbot serve.
+  // When the board records the site and chatbot serve last changed.
   const records = useLayerData(fetchRecordsSummary);
+  const newestMeeting = records?.latestMeeting
+    ? `Newest meeting on file: ${formatShortDate(records.latestMeeting)}`
+    : undefined;
   const [theme, toggleTheme] = useTheme();
   const dark = theme === "dark";
 
@@ -89,12 +92,15 @@ export default function TopBar({ onOpenNav, navOpen, onAsk }: TopBarProps) {
         )}
       </div>
       <div id="topbar-right">
-        {records?.latestMeeting && (
-          <p className="topbar-updated" title="Newest meeting in the Board Records data">
+        {/* No stamp, no label: the meeting date never stands in for it. */}
+        {records?.updatedOn && (
+          <p className="topbar-updated" title={newestMeeting}>
             <span className="topbar-updated-dot" aria-hidden="true" />
             <span>
-              Latest meeting
-              <strong>{formatShortDate(records.latestMeeting)}</strong>
+              Updated On
+              <strong>{formatShortDate(records.updatedOn)}</strong>
+              {/* The tooltip isn't reachable by keyboard or screen reader. */}
+              {newestMeeting && <span className="sr-only">{`. ${newestMeeting}`}</span>}
             </span>
           </p>
         )}

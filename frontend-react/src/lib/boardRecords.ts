@@ -7,6 +7,8 @@ const LAYER_URL =
 interface QueryResponse<T> {
   features?: Array<{ attributes: T; geometry?: { x: number; y: number } }>;
   count?: number;
+  /** More rows match than this response holds (the server's own cap). */
+  exceededTransferLimit?: boolean;
   error?: { message?: string };
 }
 
@@ -55,7 +57,7 @@ interface LayerRow {
   ActionTaken: string | null;
   ApplicationID: string | null;
   Document_Link: string | null;
-  // Location fields, requested only by fetchRecentProjects.
+  // Location fields, requested only by fetchProjectsPage.
   Latitude?: number | null;
   Longitude?: number | null;
   GeocodeConfidence?: number | null;
@@ -307,7 +309,7 @@ export async function fetchMinutesDocs(opts: { board?: string; search?: string }
   return docs;
 }
 
-/** Where an agenda item sits on the map, for the Recent Projects thumbnails. */
+/** Where an agenda item sits on the map, for the Development Projects thumbnails. */
 export interface MappedLocation {
   lat: number;
   lon: number;
@@ -344,33 +346,64 @@ function toLocation(row: LayerRow): MappedLocation | null {
   };
 }
 
-/** Latest mapped items, one per project name, newest meeting first. */
-export async function fetchRecentProjects(opts: {
+/** A project's identity in the Development Projects list: its name. */
+export function projectKey(rec: Pick<BoardRecord, "title">): string {
+  return rec.title.toLowerCase();
+}
+
+export interface ProjectsPage {
+  projects: MappedRecord[];
+  /** Layer row the next page starts from. */
+  nextOffset: number;
+  /** Whether at least one more project matches past this page. */
+  hasMore: boolean;
+}
+
+/** One page of the Explore Map's Development Projects: one card per project
+ * name (its newest mapped agenda item), newest meeting first.
+ *
+ * The layer has a row per agenda item, and a project often has several, so
+ * rows are read in batches from `offset` and folded by name. For the next
+ * page pass back `nextOffset` and every project already listed in `seen`. */
+export async function fetchProjectsPage(opts: {
   category?: string;
   search?: string;
   limit: number;
-}): Promise<MappedRecord[]> {
+  offset: number;
+  seen: ReadonlySet<string>;
+}): Promise<ProjectsPage> {
   const clauses = [PRIMARY_ONLY];
   if (opts.category) clauses.push(equalsClause("LayerCategory", opts.category));
   const search = opts.search ? searchClause(opts.search, ["ProjectName"]) : null;
   if (search) clauses.push(search);
-  const data = await queryLayer<LayerRow>({
-    where: clauses.join(" AND "),
-    outFields: `${RECORD_FIELDS},Latitude,Longitude,GeocodeConfidence,ParcelID,LocationName`,
-    orderByFields: "MeetingDate DESC,ObjectId DESC",
-    // Over-fetch, since the same project often has several items per meeting.
-    resultRecordCount: opts.limit * 6,
-    returnGeometry: false,
-  });
-  const seen = new Set<string>();
-  const out: MappedRecord[] = [];
-  for (const f of data.features || []) {
-    const rec = toRecord(f.attributes);
-    const key = rec.title.toLowerCase();
-    if (seen.has(key)) continue;
-    seen.add(key);
-    out.push({ ...rec, location: toLocation(f.attributes) });
-    if (out.length === opts.limit) break;
+  // Over-fetch, since the same project often has several items per meeting.
+  const batch = opts.limit * 6;
+  const seen = new Set(opts.seen);
+  const projects: MappedRecord[] = [];
+  let offset = opts.offset;
+  for (;;) {
+    const data = await queryLayer<LayerRow>({
+      where: clauses.join(" AND "),
+      outFields: `${RECORD_FIELDS},Latitude,Longitude,GeocodeConfidence,ParcelID,LocationName`,
+      orderByFields: "MeetingDate DESC,ObjectId DESC",
+      resultOffset: offset,
+      resultRecordCount: batch,
+      returnGeometry: false,
+    });
+    const rows = data.features || [];
+    for (let i = 0; i < rows.length; i++) {
+      const rec = toRecord(rows[i].attributes);
+      const key = projectKey(rec);
+      if (seen.has(key)) continue;
+      // A new project past a full page: there's more, and it starts here.
+      if (projects.length === opts.limit) return { projects, nextOffset: offset + i, hasMore: true };
+      seen.add(key);
+      projects.push({ ...rec, location: toLocation(rows[i].attributes) });
+    }
+    offset += rows.length;
+    // A short batch is the end, unless the server capped it below `batch`.
+    if (rows.length === 0 || (rows.length < batch && !data.exceededTransferLimit)) {
+      return { projects, nextOffset: offset, hasMore: false };
+    }
   }
-  return out;
 }

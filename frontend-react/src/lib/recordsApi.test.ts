@@ -101,8 +101,23 @@ describe("recordsApi", () => {
     mockFetch({ boards: ["Planning Zoning & Design Board", "Village Council"] });
     expect(await fetchBoards()).toEqual(["Planning Zoning & Design Board", "Village Council"]);
     vi.unstubAllGlobals();
+    mockFetch({ total: 3075, latest_meeting: "2026-10-07", first_meeting: "2016-01-06", updated_on: "2026-12-12" });
+    expect(await fetchRecordsSummary()).toEqual({
+      total: 3075,
+      latestMeeting: "2026-10-07",
+      updatedOn: "2026-12-12",
+    });
+  });
+
+  it("leaves updatedOn null when the server has no date, never the meeting date", async () => {
+    mockFetch({ total: 3075, latest_meeting: "2026-10-07", first_meeting: "2016-01-06", updated_on: null });
+    expect((await fetchRecordsSummary()).updatedOn).toBeNull();
+    vi.unstubAllGlobals();
+    // An older server that doesn't send the field at all.
     mockFetch({ total: 3075, latest_meeting: "2026-10-07", first_meeting: "2016-01-06" });
-    expect(await fetchRecordsSummary()).toEqual({ total: 3075, latestMeeting: "2026-10-07" });
+    const summary = await fetchRecordsSummary();
+    expect(summary.updatedOn).toBeNull();
+    expect(summary.latestMeeting).toBe("2026-10-07");
   });
 
   it("rejects on an HTTP error so the page can show its retry message", async () => {

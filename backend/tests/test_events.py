@@ -190,6 +190,67 @@ def test_dedupe_by_title_date_venue():
     assert out[0]["id"] == "1"
 
 
+def _tribe_event(event_id: int, title: str, slugs: list[str]) -> dict:
+    """A raw EsteroToday (The Events Calendar) API event."""
+    return {
+        "id": event_id,
+        "title": title,
+        "start_date": "2026-12-20 10:00:00",
+        "end_date": "2026-12-20 12:00:00",
+        "all_day": False,
+        "url": f"https://esterotoday.com/event/{event_id}/",
+        "venue": {"venue": "Estero Community Park"},
+        "categories": [{"slug": s} for s in slugs],
+    }
+
+
+def test_engage_estero_tag_sets_sponsored_and_keeps_category():
+    from events_sources.esterotoday import _simplify
+
+    engage = _simplify(_tribe_event(1, "Neighborhood Coffee Chat", ["engage-estero-event"]))
+    assert engage["sponsored"] is True
+    assert engage["category"] == "community"  # the chip is unchanged
+
+    # The flag rides alongside whatever category the title or other tags pick.
+    market = _simplify(_tribe_event(2, "Holiday Farmers Market", ["engage-estero-event", "community"]))
+    assert market["sponsored"] is True
+    assert market["category"] == "market"
+    village = _simplify(_tribe_event(3, "Town Hall", ["engage-estero-event", "village-of-estero-event"]))
+    assert village["sponsored"] is True
+    assert village["category"] == "government"
+
+    plain = _simplify(_tribe_event(4, "Art Walk", ["arts-community-event"]))
+    assert plain["sponsored"] is False
+    assert plain["category"] == "community"
+
+
+def test_make_event_is_not_sponsored_by_default():
+    ev = make_event(
+        id="x", title="Game Night", start="2026-12-20T18:00:00", end="", all_day=False,
+        venue=None, url="", category="community", source="manual",
+    )
+    assert ev["sponsored"] is False
+
+
+def test_dedupe_keeps_sponsored_when_duplicate_merged():
+    common = dict(
+        title="Coffee with Engage Estero", start="2026-12-20T09:00:00", end="2026-12-20T10:00:00",
+        all_day=False, venue="Estero", url="", category="community",
+    )
+    manual = make_event(id="manual-1", source="manual", **common)
+    tagged = make_event(id="et-9", source="esterotoday", sponsored=True, **common)
+
+    # The first source still wins, but it inherits the duplicate's flag.
+    out = dedupe_events([manual, tagged])
+    assert [ev["id"] for ev in out] == ["manual-1"]
+    assert out[0]["sponsored"] is True
+
+    # And a sponsored winner is never un-flagged by a plain duplicate.
+    out = dedupe_events([tagged, make_event(id="manual-2", source="manual", **common)])
+    assert [ev["id"] for ev in out] == ["et-9"]
+    assert out[0]["sponsored"] is True
+
+
 @pytest.mark.parametrize(
     "question,expected",
     [

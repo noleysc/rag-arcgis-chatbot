@@ -1,4 +1,5 @@
 import type { ComponentType } from "react";
+import { HandHeart } from "lucide-react";
 import heroBg from "../assets/hero-bg.jpg";
 import LatestNews from "../components/Dashboard/LatestNews";
 import NextMeetings from "../components/Dashboard/NextMeetings";
@@ -17,6 +18,7 @@ import {
 import { useLayerData } from "../hooks/useLayerData";
 import { useMeetings } from "../hooks/useMeetings";
 import { fetchLayerStats, type LayerStats } from "../lib/boardRecords";
+import { SHOW_DONATION_BOX } from "../lib/config";
 import { routeHref, type Route } from "../lib/router";
 
 type Tone = "green" | "blue" | "purple" | "amber";
@@ -93,13 +95,18 @@ export default function HomePage({ onAsk }: HomePageProps) {
       <div className="home-main">
         <section className="home-hero" style={{ backgroundImage: `url(${heroBg})` }} aria-labelledby="home-title">
           <div className="home-hero-body">
+            {/* One h1; the spaces keep its accessible name a sentence. */}
             <h1 id="home-title">
-              <span className="home-hero-kicker">Welcome to</span>
+              <span className="home-hero-kicker">Welcome to the</span>{" "}
               <span className="home-hero-name">
-                Engage <span>Estero</span>
+                Engage <span className="home-hero-accent">Estero</span>{" "}
+                <span className="home-hero-product">Development Tracker</span>
               </span>
             </h1>
-            <p>An Engage Estero project: explore planning and zoning decisions, board records, and meeting information from Estero's public records.</p>
+            <p>
+              Explore the status and history of local development projects through official Village records and Engage
+              Estero research.
+            </p>
             {/* Source unreachable: drop the stats rather than show dashes. */}
             {stats !== null && (
               <ul className="home-stats" aria-busy={stats === undefined}>
@@ -179,6 +186,29 @@ export default function HomePage({ onAsk }: HomePageProps) {
         </section>
 
         <NextMeetings meetings={meetings} loading={meetingsLoading} error={meetingsError} title="Upcoming meetings" />
+
+        {SHOW_DONATION_BOX && (
+          <section className="card card-pad home-donate" aria-labelledby="home-donate-title">
+            <div className="home-card-head">
+              <span className="home-card-icon" aria-hidden="true">
+                <HandHeart size={20} strokeWidth={1.8} />
+              </span>
+              <div className="home-card-titles">
+                <h2 id="home-donate-title">Support Transparency</h2>
+              </div>
+            </div>
+            <p>
+              Engage Estero provides this information at no cost to the public to increase transparency and access to
+              accurate data for our residents. If you find this information valuable, consider supporting our efforts
+              at{" "}
+              <a href="https://www.esterotoday.com/donate" target="_blank" rel="noopener noreferrer">
+                www.EsteroToday.com/donate
+                <span className="sr-only"> (opens in a new tab)</span>
+              </a>
+              .
+            </p>
+          </section>
+        )}
       </aside>
     </div>
   );

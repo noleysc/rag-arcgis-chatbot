@@ -80,7 +80,14 @@ export default function ChatInput({ onSend, disabled }: ChatInputProps) {
           </svg>
         </button>
       </div>
-      <div id="input-footer">Data from Village of Estero public records · An Engage Estero project</div>
+      <div id="input-footer">
+        Data from Village of Estero public records and EsteroToday content. An{" "}
+        <a href="https://www.engageestero.org" target="_blank" rel="noopener noreferrer">
+          Engage Estero
+          <span className="sr-only"> (opens in a new tab)</span>
+        </a>{" "}
+        service.
+      </div>
       <PromptHelpDialog
         open={helpOpen}
         onClose={() => setHelpOpen(false)}
